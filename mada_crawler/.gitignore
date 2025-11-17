@@ -1,0 +1,4 @@
+.scrapy/
+data/
+crawling.log
+scrapy.cfg

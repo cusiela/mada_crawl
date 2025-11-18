@@ -1,0 +1,142 @@
+# agoda :
+#   name: Traveloka
+#   use_selenium: true  # Gunakan SeleniumRequest untuk situs ini
+#   start_urls:
+#     - https://www.booking.com/searchresults.id.html?label=brave_nonbrand_organic_trigger_f3f828ac-4c6a-4b54-8e46-e2779b841553&sid=76056b24c981f9bfd1a83c632dabe6ea&aid=2405612&dest_id=-2679652&dest_type=city&group_adults=2&req_adults=2&no_rooms=1&group_children=0&req_children=0
+    
+#   selectors:
+#     list_page:
+#       # Selector untuk mengambil link dari kartu hotel
+#       hotel_card: 'div[data-testid="hotel-card"] a[href*="/hotel/"]::attr(href)'
+#       next_page: 'a.pagination-next::attr(href)'
+#     detail_page:
+#       # --- Field dari AkomodasiItem ---
+#       nama_akomodasi: 'h3[data-testid="hotel-name"]::text'
+#       lokasi: 'div[data-testid="hotel-location"]::text'
+#       harga_min: 'div[data-testid="hotel-price"]::text'
+#       rating_review: 'span[data-testid="hotel-rating"]::text'
+#       fasilitas: 'ul.facilities li::text'
+      
+#       # --- Field tambahan (sesuaikan selector!) ---
+#       tipe_akomodasi: '.selector-tipe-akomodasi::text'
+#       bintang_rating: '.selector-bintang-rating::attr(data-bintang)'
+#       jumlah_review: '.selector-jumlah-review::text'
+#       provinsi: '.selector-provinsi::text'
+#       alamat_lengkap: '.selector-alamat-lengkap::text'
+#       koordinat_lat: 'meta[property="place:location:latitude"]::attr(content)'
+#       koordinat_long: 'meta[property="place:location:longitude"]::attr(content)'
+#       jumlah_kamar: '.selector-jumlah-kamar::text'
+#       tipe_kamar: '.selector-tipe-kamar::text'
+#       harga_max: '.selector-harga-max::text'
+#       harga_per_tipe_kamar: '.selector-harga-tipe-kamar::text' # Mungkin perlu logika khusus
+#       kontak: '.selector-kontak::text'
+#       email: '.selector-email::text'
+#       website: '.selector-website::attr(href)'
+
+# # tiket:
+# #   name: Tiket.com
+# #   use_selenium: true # Gunakan SeleniumRequest untuk situs ini
+# #   start_urls:
+# #     - https://www.tiket.com/hotel/indonesia
+# #   selectors:
+# #     list_page:
+# #       hotel_card: 'div.hotel-item a::attr(href)'
+# #       next_page: 'a.next-page::attr(href)'
+# #     detail_page:
+# #       # --- Field dari AkomodasiItem ---
+# #       nama_akomodasi: 'h2.hotel-title::text'
+# #       lokasi: 'p.hotel-address::text'
+# #       harga_min: 'span.price::text'
+# #       rating_review: 'div.rating-value::text'
+# #       fasilitas: 'div.facilities span::text'
+
+# #       # --- Field tambahan (sesuaikan selector!) ---
+# #       tipe_akomodasi: '.selector-tipe-akomodasi::text'
+# #       bintang_rating: '.selector-bintang-rating::attr(data-bintang)'
+# #       jumlah_review: '.selector-jumlah-review::text'
+# #       provinsi: '.selector-provinsi::text'
+# #       alamat_lengkap: '.selector-alamat-lengkap::text'
+# #       koordinat_lat: 'meta[property="place:location:latitude"]::attr(content)'
+# #       koordinat_long: 'meta[property="place:location:longitude"]::attr(content)'
+# #       jumlah_kamar: '.selector-jumlah-kamar::text'
+# #       tipe_kamar: '.selector-tipe-kamar::text'
+# #       harga_max: '.selector-harga-max::text'
+# #       harga_per_tipe_kamar: '.selector-harga-tipe-kamar::text'
+# #       kontak: '.selector-kontak::text'
+# #       email: '.selector-email::text'
+# #       website: '.selector-website::attr(href)'
+
+# # --- Tambahkan situs lain di sini ---
+# # agoda:
+# #   name: Agoda
+# #   use_selenium: true
+# #   start_urls: [...]
+# #   selectors: {...}
+
+
+traveloka:
+  name: Traveloka
+  use_selenium: true
+  start_urls:
+    - https://www.traveloka.com/id-id/hotel/indonesia
+
+  selectors:
+    list_page:
+      # (Selector dari HTML pertama - Halaman Daftar Hotel)
+      # Memilih setiap kartu hotel untuk di-loop
+      hotel_card: 'div[data-testid^="popular-hotel-card-container-"]'
+      
+      # Nama hotel yang ada di kartu daftar
+      hotel_name: 'h3[data-testid="popular-hotel-card-name"]::text'
+      
+      # Tidak ada tombol 'next', menggunakan infinite scroll
+      next_page: null
+
+    detail_page:
+      # (Selector dari HTML kedua - Halaman Detail Hotel)
+      
+      # --- Data yang ditemukan ---
+      nama_akomodasi: 'h1[data-testid="display_name_label"]::text'
+      
+      # Lokasi (area) - diambil dari breadcrumb, butuh pembersihan (misal: "Hotel di Setiabudi" -> "Setiabudi")
+      lokasi: 'li[data-testid="breadcrumb-item"]:nth-last-child(2) span::text'
+      
+      # Alamat lengkap - diambil dari kotak ringkasan lokasi
+      alamat_lengkap: 'div[data-testid="summary-location"] div[dir="auto"]::text'
+      
+      # Rating (angka) - misal: "9,1"
+      rating_review: 'div[data-testid="summary-review-ugc"] div[aria-level="3"]::text'
+      
+      # Jumlah review - misal: "2.636 ulasan", butuh pembersihan
+      jumlah_review: 'div[data-testid="summary-review-ugc"] div[dir="auto"]::text'
+      
+      # Harga "mulai dari"
+      harga_min: 'div[data-testid="overview_cheapest_price"]::text'
+
+      # Tipe akomodasi - misal: "Hotel"
+      tipe_akomodasi: 'div[data-testid="header_accom_type"] div[dir="auto"]::text'
+
+      # Fasilitas - akan mengambil semua list fasilitas, gunakan .getall()
+      fasilitas: 'div[id="section-facility"] ul li::text'
+
+      # Rating Bintang - Selector ini akan mengambil 5 elemen <svg>.
+      # Spider Anda perlu MENGHITUNG (count) jumlah elemen ini.
+      bintang_rating: 'div[data-testid="header_star_rating"] svg'
+
+      # Jumlah Kamar - misal: "Ada 280 kamar...", butuh pembersihan
+      jumlah_kamar: 'div[data-testid="section-faq"] > div:nth-child(3) > div:nth-child(2) div[dir="auto"]::text'
+
+      # Tipe Kamar - akan mengambil list semua nama tipe kamar, gunakan .getall()
+      tipe_kamar: 'h3[data-testid^="room-name-"]::text'
+
+      # Harga per Tipe Kamar - akan mengambil list semua harga kamar, gunakan .getall()
+      harga_per_tipe_kamar: 'div[data-testid="room_inventory_cheapest_rate"]::text'
+
+      # --- Data yang TIDAK ditemukan di HTML ---
+      kontak: null
+      website: null
+      provinsi: null  # Perlu diekstrak dari 'alamat_lengkap'
+      koordinat_lat: null
+      koordinat_long: null
+      harga_max: null
+      email: null
